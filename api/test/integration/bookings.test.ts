@@ -84,9 +84,18 @@ describe('GET /bookings', () => {
     expect(page2.pagination.totalPages).toBe(2);
   });
 
+  it('sort=recent lists the most recently updated first', async () => {
+    const a = await createBooking(ctx.app);
+    const b = await createBooking(ctx.app);
+    await advance(ctx.app, a, 'cancelled');
+    const res = (await ctx.app.inject({ url: '/bookings?sort=recent' })).json();
+    expect(res.data.map((x: { id: number }) => x.id)).toEqual([a, b]);
+  });
+
   it('rejects bad filters with 400', async () => {
     expect((await ctx.app.inject({ url: '/bookings?status=flying' })).statusCode).toBe(400);
     expect((await ctx.app.inject({ url: '/bookings?pageSize=1000' })).statusCode).toBe(400);
+    expect((await ctx.app.inject({ url: '/bookings?sort=random' })).statusCode).toBe(400);
   });
 });
 

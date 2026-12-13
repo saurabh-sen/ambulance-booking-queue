@@ -91,6 +91,7 @@ export class BookingService {
     priority?: Priority[];
     page: number;
     pageSize: number;
+    sort?: 'priority' | 'recent';
   }): Promise<{ data: Booking[]; pagination: { page: number; pageSize: number; total: number; totalPages: number } }> {
     const where: string[] = [];
     const params: unknown[] = [];
@@ -108,7 +109,7 @@ export class BookingService {
     ).rows[0]!.count;
     const { rows } = await this.deps.db.query<BookingRow>(
       `${SELECT_BOOKING} ${whereSql}
-       ORDER BY ${PRIORITY_RANK}, b.created_at ASC, b.id ASC
+       ORDER BY ${q.sort === 'recent' ? 'b.updated_at DESC, b.id DESC' : `${PRIORITY_RANK}, b.created_at ASC, b.id ASC`}
        LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
       [...params, q.pageSize, (q.page - 1) * q.pageSize],
     );

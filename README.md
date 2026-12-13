@@ -49,7 +49,7 @@ cd web && npm install && npm run dev     # :3001
 | Method | Path | Notes |
 | --- | --- | --- |
 | `POST` | `/bookings` | `{patientName, phone, pickup:{lat,lng}, destinationHospital, priority}`. 400 with per-field messages. |
-| `GET` | `/bookings` | `?status=requested,assigned&priority=critical&page=1&pageSize=20`. Critical first, then oldest first. |
+| `GET` | `/bookings` | `?status=requested,assigned&priority=critical&page=1&pageSize=20`. Critical first, then oldest first; `&sort=recent` for most recently updated first. |
 | `GET` | `/bookings/:id` | Includes `history: [{from, to, at}]`. |
 | `POST` | `/bookings/:id/assign` | Nearest free ambulance; ALS for critical when one is free. Returns `distanceKm` and `etaMinutes`. |
 | `PATCH` | `/bookings/:id/status` | Body `{status}`, or `{}` to advance one step. `{status:"cancelled"}` cancels. |

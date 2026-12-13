@@ -42,6 +42,8 @@ export const listBookingsQuery = z.object({
   priority: csvEnum(PRIORITIES).optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(20),
+  /** `priority` (default): critical first, then oldest. `recent`: most recently updated first. */
+  sort: z.enum(['priority', 'recent']).default('priority'),
 });
 
 export const idParams = z.object({
