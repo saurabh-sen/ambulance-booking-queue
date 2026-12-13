@@ -343,6 +343,9 @@ h3 {
   border-color: var(--err);
   color: #fff;
 }
+.btn-danger:hover:not(:disabled) {
+  background: #8f1d17;
+}
 .btn-ghost {
   border-color: transparent;
   color: var(--muted);
