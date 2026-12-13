@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CANCELLABLE, NEXT_ACTION, type Booking, type BookingStatus } from '@/lib/types';
+import { CANCELLABLE, NEXT_ACTION, NEXT_STATUS, type Booking, type BookingStatus } from '@/lib/types';
 import { nearestArea } from '@/lib/places';
 
 function minutesAgo(iso: string): string {
@@ -16,7 +16,7 @@ interface Props {
   error: string | undefined;
   busy: boolean;
   onAssign: () => void;
-  onAdvance: (status?: BookingStatus) => void;
+  onAdvance: (status: BookingStatus) => void;
   onDismissError: () => void;
 }
 
@@ -71,7 +71,10 @@ export function BookingCard({ booking: b, error, busy, onAssign, onAdvance, onDi
           </button>
         )}
         {next && (
-          <button type="button" className="btn" disabled={busy} onClick={() => onAdvance()}>
+          <button type="button" className="btn" disabled={busy} onClick={() => {
+              const to = NEXT_STATUS[b.status];
+              if (to) onAdvance(to);
+            }}>
             {busy ? 'Updating…' : next}
           </button>
         )}

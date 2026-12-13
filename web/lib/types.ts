@@ -66,6 +66,14 @@ export const NEXT_ACTION: Partial<Record<BookingStatus, string>> = {
   to_hospital: 'Complete',
 };
 
+/** The status the next-step button moves to. Sent explicitly so a stale click gets a 409 instead of skipping ahead. */
+export const NEXT_STATUS: Partial<Record<BookingStatus, BookingStatus>> = {
+  assigned: 'en_route',
+  en_route: 'at_pickup',
+  at_pickup: 'to_hospital',
+  to_hospital: 'completed',
+};
+
 export const CANCELLABLE: BookingStatus[] = ['requested', 'assigned', 'en_route', 'at_pickup'];
 
 export const PRIORITY_RANK: Record<Priority, number> = { critical: 0, urgent: 1, normal: 2 };
