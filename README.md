@@ -44,6 +44,27 @@ cd api && npm install && npm run dev     # :4000
 cd web && npm install && npm run dev     # :3001
 ```
 
+## Live deployment
+
+| Part | Where | URL |
+| --- | --- | --- |
+| Dispatcher page | Vercel | https://ambulance-booking-queue.vercel.app |
+| API | Render (Docker, free plan, Singapore) | https://rapiddispatch-api.onrender.com |
+| PostgreSQL | Render (free plan, Singapore) | private, used by the API only |
+
+- **Free-plan caveats:**
+  - Render puts the API to sleep after about 15 minutes idle. The first request after that takes about 30–60 s, so the board shows "Offline" briefly, then recovers.
+  - The in-memory queue is lost while the API sleeps.
+  - Render's free Postgres expires after a limited time.
+- **API + DB:** defined in `render.yaml` (Render → New → Blueprint → this repo). Pushes that touch `api/**` redeploy the API automatically.
+- **Web:** deployed from `web/` with the Vercel CLI. `NEXT_PUBLIC_API_URL` is set in the Vercel project, and `web/vercel.json` pins the Next.js framework.
+
+  ```bash
+  cd web && vercel deploy --prod
+  ```
+
+- **CORS:** `CORS_ORIGIN` in `render.yaml` allows the production URL plus `ambulance-booking-queue-*.vercel.app` preview URLs.
+
 ## API
 
 | Method | Path | Notes |
@@ -148,4 +169,4 @@ SMS to 9000000123: RED.Health: Hi Ravi Kumar (test), ambulance TS09-RD-0103 (ALS
 - **Board limits:** the board shows up to 100 active bookings without saying so if there are more; add paging or a warning.
 - **Push instead of polling:** server-sent events or WebSockets for the board.
 - **Auth and audit:** dispatcher login, recording who made each status change, and rate limiting.
-- **Ops:** OpenAPI docs, structured metrics, Playwright end-to-end tests in CI, and a Vercel deploy of the page.
+- **Ops:** OpenAPI docs, structured metrics, Playwright end-to-end tests in CI, and Vercel git integration so the page also redeploys on push.
