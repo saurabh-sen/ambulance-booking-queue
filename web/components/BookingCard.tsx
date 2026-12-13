@@ -57,8 +57,8 @@ export function BookingCard({ booking: b, error, busy, onAssign, onAdvance, onDi
 
       {error && (
         <div className="card-error" role="alert">
-          <span>{error}</span>
-          <button type="button" className="link" onClick={onDismissError} aria-label="Dismiss error">
+          {error}
+          <button type="button" className="card-error-dismiss" onClick={onDismissError} aria-label="Dismiss error">
             ×
           </button>
         </div>

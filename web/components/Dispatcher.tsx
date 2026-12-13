@@ -15,7 +15,8 @@ export function Dispatcher() {
   const [closed, setClosed] = useState<Booking[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  const [cardErrors, setCardErrors] = useState<Record<number, string>>({});
+  // Errors remember the booking status they happened in, so they can be dropped once it moves on.
+  const [cardErrors, setCardErrors] = useState<Record<number, { message: string; status: BookingStatus }>>({});
   const [pending, setPending] = useState<Record<number, boolean>>({});
   const [notice, setNotice] = useState<string | null>(null);
   const inFlight = useRef(false);
@@ -32,6 +33,12 @@ export function Dispatcher() {
     try {
       const [active, fleet, done] = await Promise.all([api.activeBookings(), api.ambulances(), api.recentClosed()]);
       setBookings(active);
+      // An error no longer applies once its booking has moved on or left the board.
+      setCardErrors((errs) => {
+        const live = new Map(active.map((b) => [b.id, b.status]));
+        const kept = Object.entries(errs).filter(([id, e]) => live.get(Number(id)) === e.status);
+        return kept.length === Object.keys(errs).length ? errs : Object.fromEntries(kept);
+      });
       setAmbulances(fleet);
       setClosed(done.data);
       setLoadError(null);
@@ -67,7 +74,12 @@ export function Dispatcher() {
   }, [notice]);
 
   const act = useCallback(
-    async (id: number, action: () => Promise<Booking>, success: (b: Booking) => string) => {
+    async (
+      id: number,
+      fromStatus: BookingStatus,
+      action: () => Promise<Booking>,
+      success: (b: Booking) => string,
+    ) => {
       setPending((p) => ({ ...p, [id]: true }));
       setCardErrors((e) => {
         const { [id]: _, ...rest } = e;
@@ -78,7 +90,7 @@ export function Dispatcher() {
         setNotice(success(b));
       } catch (err) {
         const msg = err instanceof ApiError ? err.message : 'Something went wrong.';
-        setCardErrors((e) => ({ ...e, [id]: msg }));
+        setCardErrors((e) => ({ ...e, [id]: { message: msg, status: fromStatus } }));
       } finally {
         setPending((p) => ({ ...p, [id]: false }));
         await refresh();
@@ -88,11 +100,11 @@ export function Dispatcher() {
   );
 
   const onAssign = (id: number) =>
-    act(id, () => api.assign(id), (b) =>
+    act(id, 'requested', () => api.assign(id), (b) =>
       `Booking #${b.id}: ${b.ambulance?.vehicleNumber} (${b.ambulance?.type}) assigned, ETA ~${b.etaMinutes} min.`,
     );
-  const onAdvance = (id: number, status?: BookingStatus) =>
-    act(id, () => api.advance(id, status), (b) => `Booking #${b.id} is now ${STATUS_LABEL[b.status].toLowerCase()}.`);
+  const onAdvance = (id: number, from: BookingStatus, status?: BookingStatus) =>
+    act(id, from, () => api.advance(id, status), (b) => `Booking #${b.id} is now ${STATUS_LABEL[b.status].toLowerCase()}.`);
 
   const byStatus = (s: BookingStatus) =>
     (bookings ?? [])
@@ -177,10 +189,10 @@ export function Dispatcher() {
                     <BookingCard
                       key={b.id}
                       booking={b}
-                      error={cardErrors[b.id]}
+                      error={cardErrors[b.id]?.message}
                       busy={!!pending[b.id]}
                       onAssign={() => onAssign(b.id)}
-                      onAdvance={(status) => onAdvance(b.id, status)}
+                      onAdvance={(status) => onAdvance(b.id, b.status, status)}
                       onDismissError={() =>
                         setCardErrors((e) => {
                           const { [b.id]: _, ...rest } = e;
