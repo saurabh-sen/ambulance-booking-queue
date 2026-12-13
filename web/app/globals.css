@@ -165,6 +165,16 @@ h3 {
   color: var(--err);
   border: 1px solid #f5c2bd;
 }
+.toast {
+  /* Floats above the board so it never shifts cards under the cursor. */
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 10;
+  max-width: min(420px, calc(100vw - 32px));
+  margin: 0;
+  box-shadow: 0 8px 24px rgb(16 24 40 / 18%);
+}
 .banner-ok {
   background: var(--ok-bg);
   color: var(--ok);
@@ -174,7 +184,7 @@ h3 {
 /* ── Layout ──────────────────────────────────────────── */
 .layout {
   display: grid;
-  grid-template-columns: 300px 1fr;
+  grid-template-columns: 280px minmax(0, 1fr);
   gap: 16px;
   margin-top: 16px;
   align-items: start;
@@ -285,17 +295,17 @@ h3 {
 .chip:has(input:focus-visible) {
   outline: 2px solid #9ab8f0;
 }
-.chip-on.prio-critical {
+.chip.chip-on.prio-critical {
   background: var(--critical);
   border-color: var(--critical);
   color: #fff;
 }
-.chip-on.prio-urgent {
+.chip.chip-on.prio-urgent {
   background: var(--urgent);
   border-color: var(--urgent);
   color: #fff;
 }
-.chip-on.prio-normal {
+.chip.chip-on.prio-normal {
   background: var(--normal);
   border-color: var(--normal);
   color: #fff;
@@ -388,7 +398,7 @@ h3 {
 /* ── Board ───────────────────────────────────────────── */
 .board {
   display: grid;
-  grid-template-columns: repeat(5, minmax(210px, 1fr));
+  grid-template-columns: repeat(5, minmax(165px, 1fr));
   gap: 12px;
   overflow-x: auto;
   padding-bottom: 4px;

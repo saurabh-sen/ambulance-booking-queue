@@ -132,7 +132,7 @@ export function Dispatcher() {
         </div>
       )}
       {notice && (
-        <div className="banner banner-ok" role="status">
+        <div className="banner banner-ok toast" role="status">
           {notice}
         </div>
       )}

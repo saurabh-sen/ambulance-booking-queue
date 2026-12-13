@@ -23,11 +23,16 @@ export function BookingForm({ onCreated }: { onCreated: (b: Booking) => void }) 
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
-  const set = <K extends keyof typeof EMPTY>(k: K, v: (typeof EMPTY)[K]) => setForm((f) => ({ ...f, [k]: v }));
+  const clearError = (k: keyof FieldErrors) => setFieldErrors(({ [k]: _, ...rest }) => rest);
+  const set = <K extends 'patientName' | 'phone' | 'destinationHospital' | 'priority'>(k: K, v: (typeof EMPTY)[K]) => {
+    setForm((f) => ({ ...f, [k]: v }));
+    clearError(k);
+  };
 
   const pickArea = (name: string) => {
     const a = AREAS.find((x) => x.name === name);
     setForm((f) => ({ ...f, area: name, lat: a ? String(a.lat) : f.lat, lng: a ? String(a.lng) : f.lng }));
+    clearError('pickup');
   };
 
   async function submit(e: FormEvent) {
@@ -110,7 +115,10 @@ export function BookingForm({ onCreated }: { onCreated: (b: Booking) => void }) 
             placeholder="Latitude"
             inputMode="decimal"
             value={form.lat}
-            onChange={(e) => setForm((f) => ({ ...f, lat: e.target.value, area: '' }))}
+            onChange={(e) => {
+              setForm((f) => ({ ...f, lat: e.target.value, area: '' }));
+              clearError('pickup');
+            }}
             aria-invalid={!!fieldErrors.pickup}
           />
           <input
@@ -119,7 +127,10 @@ export function BookingForm({ onCreated }: { onCreated: (b: Booking) => void }) 
             placeholder="Longitude"
             inputMode="decimal"
             value={form.lng}
-            onChange={(e) => setForm((f) => ({ ...f, lng: e.target.value, area: '' }))}
+            onChange={(e) => {
+              setForm((f) => ({ ...f, lng: e.target.value, area: '' }));
+              clearError('pickup');
+            }}
             aria-invalid={!!fieldErrors.pickup}
           />
         </div>
