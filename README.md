@@ -145,6 +145,7 @@ SMS to 9000000123: RED.Health: Hi Ravi Kumar (test), ambulance TS09-RD-0103 (ALS
 - **Scale assignment:** lock only the K nearest candidates (PostGIS `ORDER BY location <-> pickup LIMIT K FOR UPDATE SKIP LOCKED`), or shard locks by zone, instead of all free ambulances.
 - **Better routing:** road-network ETA (OSRM or Google), live GPS updates for ambulance positions, and hospitals as entities with coordinates. That would let the system suggest the nearest suitable hospital and move the ambulance there on completion.
 - **Pre-emption policy:** e.g. hold back the last free ALS for critical calls, and re-assign when a critical call arrives and only a busy-en-route ALS is close.
+- **Board limits:** the board shows up to 100 active bookings without saying so if there are more; add paging or a warning.
 - **Push instead of polling:** server-sent events or WebSockets for the board.
 - **Auth and audit:** dispatcher login, recording who made each status change, and rate limiting.
 - **Ops:** OpenAPI docs, structured metrics, Playwright end-to-end tests in CI, and a Vercel deploy of the page.

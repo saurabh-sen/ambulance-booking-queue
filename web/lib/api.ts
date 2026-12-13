@@ -39,7 +39,7 @@ export const api = {
       '/bookings?status=requested,assigned,en_route,at_pickup,to_hospital&pageSize=100',
     ).then((r) => r.data),
   recentClosed: () =>
-    request<{ data: Booking[]; pagination: { total: number } }>('/bookings?status=completed,cancelled&pageSize=100'),
+    request<{ data: Booking[]; pagination: { total: number } }>('/bookings?status=completed,cancelled&sort=recent&pageSize=8'),
   ambulances: () => request<{ data: Ambulance[] }>('/ambulances').then((r) => r.data),
   createBooking: (input: CreateBookingInput) =>
     request<Booking>('/bookings', { method: 'POST', body: JSON.stringify(input) }),

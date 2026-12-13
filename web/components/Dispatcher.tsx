@@ -19,9 +19,15 @@ export function Dispatcher() {
   const [pending, setPending] = useState<Record<number, boolean>>({});
   const [notice, setNotice] = useState<string | null>(null);
   const inFlight = useRef(false);
+  const rerun = useRef(false);
 
-  const refresh = useCallback(async () => {
-    if (inFlight.current) return;
+  const refresh = useCallback(async (): Promise<void> => {
+    // If a poll is already running, run once more when it finishes so a
+    // refresh requested right after an action is never dropped.
+    if (inFlight.current) {
+      rerun.current = true;
+      return;
+    }
     inFlight.current = true;
     try {
       const [active, fleet, done] = await Promise.all([api.activeBookings(), api.ambulances(), api.recentClosed()]);
@@ -34,6 +40,10 @@ export function Dispatcher() {
       setLoadError(err instanceof ApiError ? err.message : 'Failed to load the board.');
     } finally {
       inFlight.current = false;
+      if (rerun.current) {
+        rerun.current = false;
+        void refresh();
+      }
     }
   }, []);
 
@@ -192,10 +202,7 @@ export function Dispatcher() {
           <p className="empty">No completed or cancelled bookings yet.</p>
         ) : (
           <ul>
-            {[...closed]
-              .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-              .slice(0, 8)
-              .map((b) => (
+            {closed.map((b) => (
                 <li key={b.id}>
                   <span className={`pill s-${b.status}`}>{STATUS_LABEL[b.status]}</span> #{b.id} {b.patientName} →{' '}
                   {b.destinationHospital}
