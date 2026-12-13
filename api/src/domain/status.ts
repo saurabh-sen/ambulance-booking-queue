@@ -64,6 +64,9 @@ export function checkTransition(
     return { ok: false, reason: `Booking is ${from}; there is no next status.` };
   }
   if (!canTransition(from, to)) {
+    if (to === from) {
+      return { ok: false, reason: `Booking is already ${from}.` };
+    }
     if (to === 'cancelled') {
       return { ok: false, reason: `Booking cannot be cancelled once it is ${from}.` };
     }

@@ -57,6 +57,10 @@ describe('checkTransition', () => {
     expect(r.ok).toBe(false);
   });
 
+  it('explains a repeated move (e.g. a stale double click)', () => {
+    expect(checkTransition('en_route', 'en_route')).toEqual({ ok: false, reason: 'Booking is already en_route.' });
+  });
+
   it('rejects moving backwards', () => {
     expect(checkTransition('to_hospital', 'en_route').ok).toBe(false);
   });
