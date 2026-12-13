@@ -1,0 +1,30 @@
+# Render Blueprint: the API (Docker) + a managed PostgreSQL database.
+# Render dashboard → New → Blueprint → this repo.
+databases:
+  - name: rapiddispatch-db
+    plan: free
+    region: singapore
+    databaseName: rapiddispatch
+    user: rapid
+
+services:
+  - type: web
+    name: rapiddispatch-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: ./api
+    healthCheckPath: /health
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - api/**
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rapiddispatch-db
+          property: connectionString # internal URL, private network
+      - key: CORS_ORIGIN
+        # The Vercel production URL and its preview deployments.
+        value: https://ambulance-booking-queue.vercel.app,https://ambulance-booking-queue-*.vercel.app,http://localhost:3001
