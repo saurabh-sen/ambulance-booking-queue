@@ -7,6 +7,7 @@ import type { MessageQueue } from './events/queue.js';
 import type { BookingEvent } from './events/types.js';
 import {
   createBookingSchema,
+  dailySummaryQuery,
   idParams,
   listAmbulancesQuery,
   listBookingsQuery,
@@ -14,6 +15,7 @@ import {
 } from './http/schemas.js';
 import { listAmbulances } from './services/ambulances.js';
 import { BookingService } from './services/bookings.js';
+import { dailySummary, todayInCity } from './services/reports.js';
 
 export interface AppDeps {
   db: Db;
@@ -99,6 +101,11 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   app.get('/ambulances', async (req) => {
     const { status } = listAmbulancesQuery.parse(req.query);
     return { data: await listAmbulances(deps.db, status) };
+  });
+
+  app.get('/reports/daily-summary', async (req) => {
+    const { date } = dailySummaryQuery.parse(req.query);
+    return dailySummary(deps.db, date ?? todayInCity());
   });
 
   return app;

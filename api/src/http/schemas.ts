@@ -57,3 +57,11 @@ export const statusBody = z
 export const listAmbulancesQuery = z.object({
   status: z.enum(['available', 'busy']).optional(),
 });
+
+export const dailySummaryQuery = z.object({
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'must be a date in YYYY-MM-DD format')
+    .refine((d) => !Number.isNaN(Date.parse(`${d}T00:00:00Z`)), 'must be a valid date')
+    .optional(),
+});
