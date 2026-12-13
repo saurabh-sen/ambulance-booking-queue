@@ -20,7 +20,7 @@ import { dailySummary, todayInCity } from './services/reports.js';
 export interface AppDeps {
   db: Db;
   queue: MessageQueue<BookingEvent>;
-  corsOrigin: string | string[];
+  corsOrigin: string | boolean | Array<string | RegExp>;
   averageSpeedKmh: number;
   logger?: FastifyServerOptions['logger'];
 }

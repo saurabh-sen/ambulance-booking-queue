@@ -1,5 +1,6 @@
 import { buildApp } from './app.js';
 import { config } from './config.js';
+import { parseCorsOrigins } from './cors.js';
 import { migrate } from './db/migrate.js';
 import { createPool } from './db/pool.js';
 import { seed } from './db/seed.js';
@@ -13,7 +14,7 @@ async function main() {
   const app = buildApp({
     db,
     queue,
-    corsOrigin: config.corsOrigin.split(',').map((s) => s.trim()),
+    corsOrigin: parseCorsOrigins(config.corsOrigin),
     averageSpeedKmh: config.averageSpeedKmh,
     logger: { level: process.env.LOG_LEVEL ?? 'info' },
   });
