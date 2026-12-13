@@ -16,5 +16,35 @@ services:
       timeout: 3s
       retries: 30
 
+  api:
+    build: ./api
+    environment:
+      PORT: 4000
+      # Inside the compose network Postgres listens on 5432.
+      DATABASE_URL: postgres://rapid:rapid@db:5432/rapiddispatch
+      CORS_ORIGIN: http://localhost:3001
+    ports:
+      - "4000:4000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4000/health || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build:
+      context: ./web
+      args:
+        # The browser calls the API directly, so this is the host-visible URL.
+        NEXT_PUBLIC_API_URL: http://localhost:4000
+    ports:
+      - "3001:3001"
+    depends_on:
+      api:
+        condition: service_healthy
+
 volumes:
   pgdata:

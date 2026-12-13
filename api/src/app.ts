@@ -76,7 +76,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     return reply.status(500).send({ error: { code: 'internal', message: 'Something went wrong.' } });
   });
 
-  app.get('/health', async () => {
+  app.get('/health', { logLevel: 'warn' }, async () => {
     await deps.db.query('SELECT 1');
     return { ok: true };
   });
